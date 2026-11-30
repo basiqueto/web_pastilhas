@@ -1,6 +1,10 @@
 import requests
+from dotenv import load_dotenv
+import os
 
-endereco = "http://10.135.232.21:5004"
+load_dotenv()
+
+API_BASE_URL = os.getenv("API_BASE_URL")
 
 def get_pastilha():
     url = f"{endereco}/listar_pastilha"

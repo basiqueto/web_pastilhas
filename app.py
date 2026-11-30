@@ -2,6 +2,12 @@ from datetime import datetime
 from flask import Flask, render_template, url_for, flash, request, redirect
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import select, and_, func
+from flask import request, render_template, session, redirect, url_for, flash, Flask, g
+import jwt
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
 
 from routes import post_fabricante, post_fornecedor, post_pastilha, post_funcionario, get_pastilha, get_fornecedor, \
     get_fabricante, post_movimentacao, get_movimentacao
@@ -38,11 +44,12 @@ def funcionarios():
 
         if not nome or not email or not senha:
             print('Valores não encontrados')
-            flash("")
+            flash(f'Preencha todos os campos', 'danger')
             return redirect(url_for('funcionarios'))
         try:
             print("Cadastrando funcionario...")
             post_funcionario(nome=nome, email=email, senha=senha)
+            flash(f'Cadastro realizado com sucesso!', 'success')
             return redirect(url_for('pastilhas'))
 
         except Exception as e:
@@ -67,10 +74,12 @@ def pastilhas():
 
         if not tipo_aplicacao or not material or not cor:
             print('Valores não encontrados')
+            flash(f'Preencha todos os campos', 'error')
             return redirect(url_for('pastilhas'))
         try:
             print("Cadastrando empresa...")
             post_pastilha(tipo_aplicacao=tipo_aplicacao, material=material, cor=cor, fornecedor_id=int(fornecedor_id))
+            flash(f'Cadastro realizado com sucesso!', 'success')
             return redirect(url_for('pastilhas'))
 
         except Exception as e:
@@ -93,10 +102,12 @@ def fornecedores():
 
         if not nome or not cnpj or not email:
             print('Valores não encontrados')
+            flash(f'Preencha todos os campos', 'error')
             return redirect(url_for('fornecedores'))
         try:
             print("Cadastrando empresa...")
             post_fornecedor(nome=nome, email=email, cnpj=cnpj)
+            flash(f'Cadastro realizado com sucesso!', 'success')
             return redirect(url_for('fornecedores'))
 
         except Exception as e:
@@ -105,6 +116,7 @@ def fornecedores():
 
     fornecedores_resultado = get_fornecedor()
     print("foi", fornecedores_resultado)
+
     return render_template("cadastro_forn.html", listar_fornecedor=fornecedores_resultado["fornecedor"])
 
 
@@ -116,10 +128,12 @@ def fabricantes():
 
         if not empresa or not cnpj:
             print('Valores não encontrados')
+            flash(f'Preencha todos os campos', 'error')
             return redirect(url_for('fabricantes'))
         try:
             print("Cadastrando empresa...")
             post_fabricante(nome=empresa, cnpj=cnpj)
+            flash(f'Cadastro realizado com sucesso!', 'success')
             return redirect(url_for('fabricantes'))
 
         except Exception as e:
@@ -140,10 +154,12 @@ def listar_movimentacoes():
 
         if not quantidade or not pastilha_id or not tipo:
             print('Valores não encontrados')
+            flash(f'Preencha todos os campos', 'error')
             return redirect(url_for('dashboard'))
         try:
             print("Cadastrando empresa...")
             post_movimentacao(quantidade=quantidade, pastilha_id=pastilha_id, tipo=tipo)
+            flash(f'Cadastro realizado com sucesso!', 'success')
             return redirect(url_for('dashboard'))
 
         except Exception as e:
