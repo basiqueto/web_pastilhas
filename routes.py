@@ -2,51 +2,68 @@ import requests
 from dotenv import load_dotenv
 import os
 
+from flask import session
+
 load_dotenv()
 
 API_BASE_URL = os.getenv("API_BASE_URL")
 
+
+def get_headers():
+    """Gera o cabeçalho padrão com o Token JWT, se existir na sessão."""
+    token = session.get('access_token')
+    if token:
+        return {"Authorization": f"Bearer {token}"}
+    return {}
+
+
+def api_post(endpoint, payload):
+    """
+        Metodo genérico para requisições POST para a API.
+    """
+    url = f"{API_BASE_URL}{endpoint}"
+
+    try:
+        # timeout=10: Se a API não responder em 10 segundos, cancela!
+        resposta = requests.post(url, json=payload, headers=get_headers(), timeout=5)
+        print(f"rota:{endpoint} - status_code:{resposta}")
+        return resposta
+    # Captura QUALQUER erro de rede (Sem internet, API caiu, Timeout)
+    except requests.exceptions.RequestException as e:
+        print(f"Erro de comunicação com a API [POST {endpoint}]: {e}")
+        return None  # Retorna Nulo de forma silenciosa para o app.py tratar
+
+
+def api_get(endpoint):
+    url = f"{API_BASE_URL}{endpoint}"
+    try:
+        return requests.get(url, headers=get_headers(), timeout=2)
+    except requests.exceptions.RequestException as e:
+        print(f"Erro de comunicação com a API [GET {endpoint}]:{e}")
+        return None
+
+
 def get_pastilha():
-    url = f"{endereco}/listar_pastilha"
-
-    result_pastilha = requests.get(url)
-
-    return result_pastilha.json()
+    return api_get("/listar_pastilha")
 
 
 def get_fabricante():
-    url = f"{endereco}/listar_fabricante"
-
-    result_fabricante = requests.get(url)
-
-    return result_fabricante.json()
+    return api_get("/listar_fabricante")
 
 
 def get_fornecedor():
-    url = f"{endereco}/listar_fornecedor"
-
-    result_fornecedor = requests.get(url)
-
-    return result_fornecedor.json()
+    return api_get("/listar_fornecedor")
 
 
 def get_funcionario():
-    url = f"{endereco}/listar_funcionario"
+    return api_get("/listar_funcionario")
 
-    result_funcionario = requests.get(url)
-
-    return result_funcionario.json()
 
 def get_movimentacao():
-    url = f"{endereco}/listar_movimentacao"
-
-    result_movimentacao = requests.get(url)
-
-    return result_movimentacao.json()
+    return api_get("/listar_movimentacao")
 
 
 def post_pastilha(tipo_aplicacao, cor, material, fornecedor_id):
-    url = f"{endereco}/cadastro_pastilha"
 
     dados = {
         "tipo_aplicacao": tipo_aplicacao,
@@ -55,27 +72,20 @@ def post_pastilha(tipo_aplicacao, cor, material, fornecedor_id):
         "fornecedor_id": fornecedor_id
     }
 
-    result_pastilha = requests.post(url, json=dados)
+    return api_post("/cadastro_pastilha", dados)
 
-    return result_pastilha.json()
 
 def post_fabricante(nome, cnpj):
-    url = f"{endereco}/cadastro_fabricante"
 
     dados = {
         "nome": nome,
         "cnpj": cnpj
     }
 
-    result_fabricante = requests.post(url, json=dados)
-
-    print('Mavi',result_fabricante)
-
-    return result_fabricante.json()
+    return api_post("/cadastro_fabricante", dados)
 
 
 def post_fornecedor(nome, cnpj, email):
-    url = f"{endereco}/cadastro_fornecedor"
 
     dados = {
         "nome": nome,
@@ -83,13 +93,10 @@ def post_fornecedor(nome, cnpj, email):
         "cnpj": cnpj,
     }
 
-    result_fornecedor = requests.post(url, json=dados)
+    return api_post("/cadastro_fornecedor", dados)
 
-
-    return result_fornecedor.json()
 
 def post_funcionario(nome, email, senha):
-    url = f"{endereco}/cadastro_funcionario"
 
     dados = {
         "nome": nome,
@@ -97,12 +104,10 @@ def post_funcionario(nome, email, senha):
         "senha": senha
     }
 
-    result_funcionario = requests.post(url, json=dados)
+    return api_post("/cadastro_funcionario", dados)
 
-    return result_funcionario.json()
 
 def post_movimentacao(quantidade, pastilha_id, tipo):
-    url = f"{endereco}/cadastro_movimentacao"
 
     dados = {
         "quantidade": quantidade,
@@ -110,12 +115,4 @@ def post_movimentacao(quantidade, pastilha_id, tipo):
         "tipo": tipo
     }
 
-    result_movimentacao = requests.post(url, json=dados)
-
-    return result_movimentacao.json()
-
-
-
-
-
-
+    return api_post("/cadastro_movimentacao", dados)

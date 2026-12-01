@@ -15,34 +15,31 @@
 
 <body>
 <div class="main">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
     <div class="flash-error px-3">
-        {% for category, message in messages %}
+        {% for message in get_flashed_messages() %}
         <div class="alert {{ category }} alert-dismissible fade show px-5" role="alert">
             <strong>{{ message }}</strong>.
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
     </div>
-    {% endif %}
-    {% endwith %}
+
     <div class="menu">
         <a href="{{url_for('dashboard')}}"><img src="../static/img/logo.png" height="100" width="290"></a>
-        <!-- Menu Superior  (Só aparece se o usuário estiver logado) -->
-        <!--        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">-->
-        <!--            <div class="container">-->
-        <!--                <div class="d-flex align-items-center">-->
-        <!--                    &lt;!&ndash; Requisito 5.1.1: Exibir nome do usuário logado &ndash;&gt;-->
-        <!--                    <span class="text-white me-3">Olá</span>-->
-        <!--                </div>-->
-        <!--            </div>-->
-        <!--        </nav>-->
+
         <ul>
             <li><a href="{{url_for('pastilhas')}}">PASTILHAS</a></li>
             <li><a href="{{url_for('fabricantes')}}">FABRICANTES</a></li>
             <li><a href="{{url_for('fornecedores')}}">FORNECEDORES</a></li>
         </ul>
+            <div class="container">
+                <div class="d-flex align-items-center">
+                    <!-- Requisito 5.1.1: Exibir nome do usuário logado -->
+                    <span class="text-black me-4"><strong>Olá, {{current_user.nome}}</strong></span>
+                </div>
+            </div>
+
+        <a class="sair btn btn-danger" href="{{url_for('logout')}}"><i class="bi bi-door-open-fill"></i>Sair</a>
     </div>
 
 

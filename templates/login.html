@@ -21,7 +21,15 @@
         <li><a href="{{url_for('home')}}">VOLTAR</a></li>
     </ul>
 </div>
-
+<div class="main">
+    <div class="flash-error px-3">
+        {% for message in get_flashed_messages() %}
+        <div class="alert {{ category }} alert-dismissible fade show px-5" role="alert">
+            <strong>{{ message }}</strong>.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
 
 <div class="pai_login">
     <div class="card_login">

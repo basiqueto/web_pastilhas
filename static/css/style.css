@@ -172,10 +172,21 @@ h1 {
     font-size: 0.9rem;
 }
 
-.flash-success {
-    background-color: #03772d;
+.container {
+
+    font-size: 18px;
+    width: 30%;
+    height: 50%;
+    border-radius: 10px;
+    display: flex;
+    border: 1px solid white;
+    margin: 26px;
 }
 
-.flash-error {
-    background-color: #d10707;
+.sair {
+    width: 10%;
+    height: 40%;
+    margin: 26px;
+    border-radius: 10px;
+    color: white;
 }
